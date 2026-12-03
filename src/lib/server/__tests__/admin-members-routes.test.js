@@ -174,6 +174,23 @@ test("PATCH requires a moderator and blocks suspension edits from moderators", a
   assert.deepEqual(state.audits, []);
 });
 
+test("PATCH reactivates a canceled member when the owner assigns a paid plan", async () => {
+  state.prisma = prismaMock();
+  const res = await patch({ plan: "moving-in", expiresAt: null });
+  assert.equal(res.status, 200);
+  assert.equal(state.queries.userUpdate.data.paymentStatus, "paid");
+  assert.equal(state.queries.userUpdate.data.plan, "moving-in");
+  assert.equal(state.audits[0].action, "member.plan_changed");
+});
+
+test("PATCH assigns the free payment state when the owner assigns Flirting", async () => {
+  state.prisma = prismaMock();
+  const res = await patch({ plan: "flirting" });
+  assert.equal(res.status, 200);
+  assert.equal(state.queries.userUpdate.data.paymentStatus, "unpaid");
+  assert.equal(state.queries.userUpdate.data.plan, "flirting");
+});
+
 test("PATCH logs suspension changes with before/after values only when changed", async () => {
   state.prisma = prismaMock();
   const changed = await patch({ suspended: true });
