@@ -330,6 +330,23 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
             </div>
           )}
 
+            <div className={styles.tosField}>
+              <label className={styles.tosLabel}>
+                <input
+                  className={styles.tosCheckbox}
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  required
+                  onChange={(event) => setAcceptedTerms(event.target.checked)}
+                />
+                <span>
+                  {t.rich("tosCheckbox", {
+                    terms: (chunks) => <Link className={styles.link} href="/terms">{chunks}</Link>,
+                  })}
+                </span>
+              </label>
+            </div>
+
           <button
             className={styles.oauthButton}
             onClick={handleGoogle}
@@ -384,22 +401,6 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
             />
-            <div className={styles.tosField}>
-              <label className={styles.tosLabel}>
-                <input
-                  className={styles.tosCheckbox}
-                  type="checkbox"
-                  checked={acceptedTerms}
-                  required
-                  onChange={(event) => setAcceptedTerms(event.target.checked)}
-                />
-                <span>
-                  {t.rich("tosCheckbox", {
-                    terms: (chunks) => <Link className={styles.link} href="/terms">{chunks}</Link>,
-                  })}
-                </span>
-              </label>
-            </div>
             <button className={styles.submit} type="submit" disabled={!!busy}>
               {busy === "email" ? t("creatingAccount") : t("createAccountBtn")}
             </button>
