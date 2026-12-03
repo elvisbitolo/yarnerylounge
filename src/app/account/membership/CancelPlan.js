@@ -15,7 +15,6 @@ export default function CancelPlan({ planLabel }) {
   const [done, setDone] = useState(false);
 
   const checkShopifyLink = useCallback(async () => {
-    setChecking(true);
     setStatusError("");
     try {
       const response = await fetch("/api/auth/shopify/status", {
@@ -122,7 +121,7 @@ export default function CancelPlan({ planLabel }) {
                 <button
                   type="button"
                   className={styles.cancelRetryButton}
-                  onClick={checkShopifyLink}
+                  onClick={() => { setChecking(true); checkShopifyLink(); }}
                   disabled={checking}
                 >
                   I have connected — check again
