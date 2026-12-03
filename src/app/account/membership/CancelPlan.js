@@ -26,6 +26,7 @@ export default function CancelPlan({ planLabel }) {
       }
       setLinked(Boolean(data.linked));
       setShopifyEmail(data.email || "");
+      setStatusError("");
     } catch (err) {
       setStatusError(err.message || "We could not check your Shopify connection.");
       setLinked(false);
@@ -35,8 +36,38 @@ export default function CancelPlan({ planLabel }) {
   }, []);
 
   useEffect(() => {
-    checkShopifyLink();
-  }, [checkShopifyLink]);
+    let active = true;
+
+    async function loadShopifyStatus() {
+      try {
+        const response = await fetch("/api/auth/shopify/status", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "We could not check your Shopify connection.");
+        }
+        if (active) {
+          setLinked(Boolean(data.linked));
+          setShopifyEmail(data.email || "");
+          setStatusError("");
+        }
+      } catch (err) {
+        if (active) {
+          setStatusError(err.message || "We could not check your Shopify connection.");
+          setLinked(false);
+        }
+      } finally {
+        if (active) setChecking(false);
+      }
+    }
+
+    loadShopifyStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function cancel() {
     if (busy || checking || !linked) return;
