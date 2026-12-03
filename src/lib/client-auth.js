@@ -220,7 +220,12 @@ export async function signupWithSupabaseEmail(name, email, password, { tosAccept
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { name } },
+    options: {
+      data: {
+        name,
+        ...(tosAccepted ? { tosAcceptedAt: new Date().toISOString(), tosVersion: TOS_VERSION } : {}),
+      },
+    },
   });
   if (error) throw supabaseError(error, { action: "signup" });
   const session = data?.session;
@@ -261,10 +266,14 @@ export async function signupWithOAuthProvider(provider, { tosAccepted = false } 
   } catch {
     throw new Error("Your browser could not save the Terms of Service acceptance. Please enable session storage and try again.");
   }
-  await supabase.auth.signInWithOAuth({
+  const { error } = await supabase.auth.signInWithOAuth({
     provider,
     options: oauthAuthorizeOptions({ provider, mode: "signup", appUrl: APP_URL }),
   });
+  if (error) {
+    window.sessionStorage.removeItem(SIGNUP_TOS_STORAGE_KEY);
+    throw supabaseError(error, { action: "oauth_signup" });
+  }
   return { user: null };
 }
 
@@ -300,16 +309,22 @@ export async function completeOAuthReturn() {
   if (!session?.access_token) {
     return false;
   }
-  const signupTermsAccepted =
-    typeof window !== "undefined" &&
-    window.location.pathname === "/signup" &&
-    window.sessionStorage.getItem(SIGNUP_TOS_STORAGE_KEY) === TOS_VERSION;
+  let signupTermsAccepted = false;
+  if (typeof window !== "undefined" && window.location.pathname === "/signup") {
+    try {
+      signupTermsAccepted = window.sessionStorage.getItem(SIGNUP_TOS_STORAGE_KEY) === TOS_VERSION;
+    } catch {
+      signupTermsAccepted = false;
+    }
+  }
   const created = await createSession({
     supabaseToken: session.access_token,
     supabaseRefreshToken: session.refresh_token || undefined,
     tosAccepted: signupTermsAccepted,
   });
-  if (signupTermsAccepted) window.sessionStorage.removeItem(SIGNUP_TOS_STORAGE_KEY);
+  if (signupTermsAccepted) {
+    try { window.sessionStorage.removeItem(SIGNUP_TOS_STORAGE_KEY); } catch {}
+  }
   // A brand-new account has not accepted the Terms of Service yet: say so, so
   // the caller goes straight to /consent instead of walking into /dashboard
   // and bouncing back out again.
