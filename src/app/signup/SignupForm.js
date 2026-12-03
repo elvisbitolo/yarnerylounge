@@ -59,6 +59,7 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   // Submission or OAuth return hit the membership wall; show the explained
@@ -220,15 +221,20 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
   // Provider buttons share one handler: the only per-provider difference is
   // which authorize options get sent, and that lives in client-auth.js.
   async function handleProvider(provider) {
+    if (!acceptedTerms) {
+      setError(t("tosRequired"));
+      return;
+    }
     setError("");
     setMembershipRequired(false);
     setBusy(provider);
     try {
       // Full-page OAuth redirect through Supabase; the mount-time
       // completeOAuthReturn() finalizer exchanges the session on return.
-      await signupWithOAuthProvider(provider);
+      await signupWithOAuthProvider(provider, { tosAccepted: true });
     } catch (err) {
       reportAuthFailure({ email, action: "oauth_signup", provider, error: err });
+      try { window.sessionStorage.removeItem("sy:signup:tos-version"); } catch {}
       setError(err.message || t(oauthFailedKey(provider)));
       setBusy("");
     }
@@ -244,6 +250,10 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!acceptedTerms) {
+      setError(t("tosRequired"));
+      return;
+    }
     setError("");
     setMembershipRequired(false);
     setBusy("email");
@@ -252,7 +262,7 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
       // Free Flirting signup is open. The session endpoint claims a paid
       // Shopify placeholder by email when one exists; otherwise it provisions
       // the new account at the free Flirting tier.
-      await signupWithSupabaseEmail(name, email, password);
+      await signupWithSupabaseEmail(name, email, password, { tosAccepted: true });
       navigated = true;
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload so the fresh session cookie is sent
       window.location.assign("/signing-in");
@@ -374,6 +384,22 @@ export default function SignupForm({ oauthPending = false, hasSession = false })
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
             />
+            <div className={styles.tosField}>
+              <label className={styles.tosLabel}>
+                <input
+                  className={styles.tosCheckbox}
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  required
+                  onChange={(event) => setAcceptedTerms(event.target.checked)}
+                />
+                <span>
+                  {t.rich("tosCheckbox", {
+                    terms: (chunks) => <Link className={styles.link} href="/terms">{chunks}</Link>,
+                  })}
+                </span>
+              </label>
+            </div>
             <button className={styles.submit} type="submit" disabled={!!busy}>
               {busy === "email" ? t("creatingAccount") : t("createAccountBtn")}
             </button>
