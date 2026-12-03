@@ -39,7 +39,8 @@ const stubs = {
     },
     fetchShopifyCustomerProfile: async () => {
       state.events.push("profile");
-      return state.shopify.profile;
+      state.profileReads += 1;
+      return state.profileReads === 1 ? state.shopify.profile : state.shopify.verifiedProfile;
     },
     cancelShopifyContracts: async (args) => {
       state.events.push("cancel");
@@ -96,6 +97,7 @@ beforeEach(() => {
     cancelArgs: null,
     events: [],
     logs: [],
+    profileReads: 0,
     existing: {
       id: "member-uid",
       name: "Member",
@@ -111,6 +113,10 @@ beforeEach(() => {
       profile: {
         customer: { id: "gid://shopify/Customer/123" },
         contractNodes: [{ id: "gid://shopify/SubscriptionContract/1", status: "ACTIVE" }],
+      },
+      verifiedProfile: {
+        customer: { id: "gid://shopify/Customer/123" },
+        contractNodes: [],
       },
       cancelResult: { canceled: 1, skipped: 0 },
     },
@@ -154,7 +160,7 @@ test("cancel Shopify contracts before revoking local access", async () => {
   assert.equal(response.body.ok, true);
   assert.match(response.body.message, /recurring billing are cancelled/);
   assert.doesNotMatch(response.body.message, /Shopify is opening/);
-  assert.deepEqual(state.events, ["resolve", "profile", "cancel", "localUpdate", "audit", "subscription"]);
+  assert.deepEqual(state.events, ["resolve", "profile", "cancel", "profile", "localUpdate", "audit", "subscription"]);
   assert.equal(state.cancelArgs.origin, "https://www.christasspeakeasy.com");
   assert.deepEqual(state.cancelArgs.contractIds, ["gid://shopify/SubscriptionContract/1"]);
   assert.equal(state.audit.data.metadata.billingStatus, "cancelled_in_shopify");
