@@ -106,6 +106,9 @@ export async function PATCH(req, { params }) {
         : null;
     }
     if (plan !== undefined) update.plan = plan;
+    // Admin reactivation must clear the cancellation flag written by the
+    // member cancellation flow; membership access checks paymentStatus first.
+    update.paymentStatus = subscriptionPlan === "flirting" ? "unpaid" : "paid";
     update.expiresAt = expiresAt;
     periodEnd = expiresAt;
   }
