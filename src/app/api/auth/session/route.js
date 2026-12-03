@@ -38,7 +38,7 @@ export async function POST(req) {
   try {
     const body = await req.json();
     const { supabaseToken, supabaseRefreshToken, name } = body;
-    const tosAccepted = body?.tosAccepted === true && body?.tosVersion === TOS_VERSION;
+    let tosAccepted = body?.tosAccepted === true && body?.tosVersion === TOS_VERSION;
     const addAccount = body?.addAccount === true;
     if (!supabaseToken) {
       return NextResponse.json({ error: "Missing credential" }, { status: 400 });
@@ -48,6 +48,7 @@ export async function POST(req) {
     if (!identity) {
       return NextResponse.json({ error: "Invalid token" }, { status: 401 });
     }
+    tosAccepted = tosAccepted || (identity.tosVersion === TOS_VERSION && !!identity.tosAcceptedAt);
 
     // Adding an account keeps the current session alive. Resolve the owner
     // group first so a member who is not allowed to switch cannot create a
