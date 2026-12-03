@@ -132,6 +132,19 @@ test("mapSupabaseUser produces the expected identity shape", () => {
   assert.equal(mapped.role, "member");
 });
 
+test("mapSupabaseUser carries signup Terms acceptance metadata", () => {
+  const mapped = mapSupabaseUser({
+    id: "uuid-terms",
+    email: "new@example.com",
+    user_metadata: {
+      tosAcceptedAt: "2026-12-03T07:00:00.000Z",
+      tosVersion: "2026-10-06",
+    },
+  });
+  assert.equal(mapped.tosAcceptedAt, "2026-12-03T07:00:00.000Z");
+  assert.equal(mapped.tosVersion, "2026-10-06");
+});
+
 test("mapSupabaseUser covers unverified + metadata-less users", () => {
   const mapped = mapSupabaseUser({ id: "uuid-2", email: "jo@ex.com", user_metadata: {} });
   assert.equal(mapped.email_verified, false);
