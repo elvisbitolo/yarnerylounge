@@ -68,6 +68,19 @@ export async function POST(req) {
       });
       shopifyCanceledContracts = result.canceled;
       shopifySkippedContracts = result.skipped;
+
+      // A successful mutation response is not enough: verify the customer's
+      // contract list again before removing paid access. This also handles
+      // contracts Shopify had already cancelled (benign/zero-cancel result).
+      const verifiedProfile = await fetchShopifyCustomerProfile(accessToken, origin);
+      const remainingContracts = selectCancellableContracts(verifiedProfile.contractNodes);
+      if (remainingContracts.length > 0) {
+        throw new ShopifyCustomerError(
+          "CANCEL_NOT_VERIFIED",
+          "Shopify still reports an active or otherwise cancellable subscription contract.",
+          502,
+        );
+      }
     } catch (error) {
       if (error.code === "NOT_LINKED") {
         return NextResponse.json(
