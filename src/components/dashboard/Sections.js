@@ -81,8 +81,9 @@ export function WelcomeBanner({ name, photoURL }) {
           <span className={styles.welcomeAvatarFallback} aria-hidden="true">{initials}</span>
         )}
         <div>
+          <p className={styles.welcomeEyebrow}>Welcome to your Speakeasy</p>
           <h2 className={styles.welcomeTitle}>{greeting}, {displayName}</h2>
-          <p className={styles.welcomeSub}>{today}</p>
+          <p className={styles.welcomeSub}>{today} · Your seat is saved.</p>
         </div>
       </div>
       <div className={styles.welcomeActions}>
@@ -146,7 +147,7 @@ export function QuickActions() {
             <span className={styles.quickActionIcon}>
               <ActionIcon icon={action.icon} />
             </span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#0a0e2a" }}>{t(action.key)}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--card-text, #2a2230)" }}>{t(action.key)}</span>
           </Link>
         ))}
       </div>
@@ -180,10 +181,10 @@ export function CommunityHub() {
             href={link.href}
             style={{ textDecoration: "none", display: "flex", flexDirection: "column", gap: 6, padding: 14 }}
           >
-            <span className={styles.quickActionIcon} style={{ color: "var(--dash-accent, #f42e79)" }}>
+            <span className={styles.quickActionIcon} style={{ color: "var(--dash-magenta-ink, #b00055)" }}>
               <ActionIcon icon={link.icon} />
             </span>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "#0a0e2a" }}>{tNav(link.key)}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--card-text, #2a2230)" }}>{tNav(link.key)}</span>
           </Link>
         ))}
       </div>

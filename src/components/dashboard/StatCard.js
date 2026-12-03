@@ -1,6 +1,6 @@
 "use client";
 
-import { cardThemeVars } from "@/lib/card-themes";
+import { dashboardCardThemeVars } from "@/lib/card-themes";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import styles from "./dashboard.module.css";
 
@@ -14,7 +14,7 @@ export default function StatCard({ label, value, delta, deltaLabel, theme = "ind
         : styles.kpiDelta;
 
   return (
-    <div className={styles.kpi} style={cardThemeVars(theme, { light: true })}>
+    <div className={styles.kpi} style={dashboardCardThemeVars(theme)}>
       <p className={styles.kpiLabel}>{label}</p>
       <p className={styles.kpiValue}>{value}</p>
       <p className={deltaClass}>

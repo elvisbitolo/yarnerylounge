@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { cardThemeVars } from "@/lib/card-themes";
+import { dashboardCardThemeVars } from "@/lib/card-themes";
 import styles from "./dashboard.module.css";
 
 export function Card({ title, linkLabel, linkHref, theme = "indigo", children }) {
   return (
-    <section className={styles.card} style={cardThemeVars(theme, { light: true })}>
+    <section className={styles.card} style={dashboardCardThemeVars(theme)}>
       {(title || linkLabel) && (
         <div className={styles.cardHeader}>
           {title && <h2 className={styles.cardTitle}>{title}</h2>}

@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist, Geist_Mono, Montserrat } from "next/font/google";
 import { cookies } from "next/headers";
 import { CANONICAL_ORIGIN } from "@/lib/server/origin";
 import { getCurrentUser, getUserDoc } from "@/lib/server/auth";
@@ -20,6 +20,16 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
 });
 
@@ -84,7 +94,7 @@ export default async function RootLayout({ children }) {
   const role = user ? (await getUserDoc(user.uid).catch(() => null))?.role : null;
 
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${montserrat.variable}`}>
       <body>
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers messages={messages} locale={locale}>

@@ -59,6 +59,31 @@ const LIGHT_ACCENTS = {
   slate: "#475569",
 };
 
+const DASHBOARD_LIGHT_ACCENTS = {
+  indigo: "#019A9F",
+  violet: "#F6077A",
+  fuchsia: "#F6077A",
+  rose: "#F6077A",
+  amber: "#FB7906",
+  emerald: "#8FB800",
+  teal: "#019A9F",
+  sky: "#019A9F",
+  slate: "#6F6673",
+};
+
+export function dashboardCardThemeVars(name) {
+  const accent = DASHBOARD_LIGHT_ACCENTS[name] || DASHBOARD_LIGHT_ACCENTS.indigo;
+  return {
+    "--card-accent": accent,
+    "--card-soft": rgba(accent, 0.1),
+    "--card-bg": "#ffffff",
+    "--card-border": "rgba(42, 34, 48, 0.12)",
+    "--card-text": "#2A2230",
+    "--card-muted": "#6F6673",
+    "--card-title": "#2A2230",
+  };
+}
+
 export function cardThemeVars(name, opts = {}) {
   const theme = CARD_THEMES[name] || CARD_THEMES.indigo;
   if (opts.light) {

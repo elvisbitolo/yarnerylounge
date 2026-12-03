@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { cardThemeVars } from "@/lib/card-themes";
+import { dashboardCardThemeVars } from "@/lib/card-themes";
 import { formatClock, formatDay } from "@/lib/calendar-core";
 import { recurringShortLabel } from "@/lib/server/availability-core";
 import styles from "./dashboard.module.css";
@@ -49,7 +49,7 @@ export default function EventsSpotlight({ data }) {
   return (
     <section
       className={`${styles.card} ${styles.spotlight}`}
-      style={cardThemeVars("rose", { light: true })}
+      style={dashboardCardThemeVars("rose")}
       aria-labelledby="whats-on-title"
     >
       <div className={styles.cardHeader}>
