@@ -3128,6 +3128,18 @@
   color: #16813b;
 }
 
+.engagementProgressEyebrow,
+.engagementProgressHeader h2,
+.engagementProgressDescription,
+.engagementProgressCount,
+.engagementProgressStepCopy strong,
+.engagementProgressStepCopy span,
+.engagementProgressStepState,
+.engagementProgressStepDone .engagementProgressStepState,
+.engagementProgressComplete {
+  color: #000;
+}
+
 .activeMemberAvatarFallback {
   background: var(--dash-blush);
   color: var(--dash-magenta-ink);
