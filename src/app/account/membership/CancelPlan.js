@@ -15,7 +15,6 @@ export default function CancelPlan({ planLabel }) {
   const [done, setDone] = useState(false);
 
   const checkShopifyLink = useCallback(async () => {
-    setStatusError("");
     try {
       const response = await fetch("/api/auth/shopify/status", {
         credentials: "include",
