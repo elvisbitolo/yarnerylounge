@@ -53,7 +53,6 @@ export default async function PlanExpiredPage() {
   return (
     <main className={styles.wrap}>
       <div className={styles.card}>
-        <p className={styles.emoji}>🤫</p>
         <h1 className={styles.title}>Your Key No Longer Works...</h1>
         <p className={styles.subtitle}>
           Your paid membership is not currently active. Renew your plan to
