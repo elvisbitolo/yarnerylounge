@@ -66,6 +66,7 @@ export async function PATCH(req, { params }) {
 
   const update = {};
   let periodEnd = null;
+  const subscriptionPlan = plan || existingSub?.tier || existing.plan || "flirting";
 
   const previousEffectivePlan = existingSub
     ? isActiveSub(existingSub) ? existingSub.tier || "flirting" : "flirting"
@@ -113,7 +114,6 @@ export async function PATCH(req, { params }) {
     periodEnd = expiresAt;
   }
 
-  const subscriptionPlan = plan || existingSub?.tier || existing.plan || "flirting";
   const subscriptionRole = role || existing.role;
 
   try {
