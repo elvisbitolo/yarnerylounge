@@ -37,13 +37,9 @@ export default function ConsentForm() {
       if (!res.ok) {
         throw new Error(data.error === "terms_consent_required" ? t("tosRequired") : data.error);
       }
-      // Full reload so every server-rendered page re-reads the now-accepted
-      // row; getCurrentUser() refuses this member until it does.
+      // Full reload so server-rendered pages re-read the accepted consent row.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload so server components re-read the consent row
-      const memberResponse = await fetch("/api/me", { cache: "no-store" });
-      const member = memberResponse.ok ? await memberResponse.json() : null;
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload so server components re-read the consent row
-      window.location.assign(member?.welcomeJourneyPending ? "/welcome" : "/dashboard");
+      window.location.assign("/dashboard");
     } catch (err) {
       setError(err.message || t("consentFailed"));
       setBusy(false);
