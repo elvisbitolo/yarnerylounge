@@ -7,6 +7,9 @@ import {
 import { forgetCachedMembership } from "@/lib/membership";
 import { auth, beginExplicitLogout, endExplicitLogout } from "@/lib/auth-client";
 import { oauthAuthorizeOptions } from "@/lib/oauth-providers";
+import { TOS_VERSION } from "@/lib/tos";
+
+const SIGNUP_TOS_STORAGE_KEY = "sy:signup:tos-version";
 
 // Canonical origin for all auth redirect targets. Must be the single public
 // host (www.christasspeakeasy.com) — NOT window.location.origin — so an OAuth
@@ -58,12 +61,16 @@ const APP_URL = /^https?:\/\/[^\s"']+$/i.test(CONFIGURED_APP_URL)
     ? window.location.origin
     : "";
 
-async function createSession({ supabaseToken, supabaseRefreshToken, name, addAccount } = {}) {
+async function createSession({ supabaseToken, supabaseRefreshToken, name, addAccount, tosAccepted = false } = {}) {
   const body = {};
   if (supabaseToken) body.supabaseToken = supabaseToken;
   if (supabaseRefreshToken) body.supabaseRefreshToken = supabaseRefreshToken;
   if (name) body.name = name;
   if (addAccount) body.addAccount = true;
+  if (tosAccepted) {
+    body.tosAccepted = true;
+    body.tosVersion = TOS_VERSION;
+  }
   let lastError = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 800));
@@ -209,7 +216,7 @@ export async function loginWithSupabaseOAuthProvider(provider) {
   return { user: null };
 }
 
-export async function signupWithSupabaseEmail(name, email, password) {
+export async function signupWithSupabaseEmail(name, email, password, { tosAccepted = false } = {}) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -224,6 +231,7 @@ export async function signupWithSupabaseEmail(name, email, password) {
     supabaseToken: session.access_token,
     supabaseRefreshToken: session.refresh_token || undefined,
     name: String(name || "").trim(),
+    tosAccepted,
   });
   return { user: null };
 }
@@ -246,7 +254,13 @@ export async function signupWithEmail(name, email, password) {
   return { user: null };
 }
 
-export async function signupWithOAuthProvider(provider) {
+export async function signupWithOAuthProvider(provider, { tosAccepted = false } = {}) {
+  if (!tosAccepted) throw new Error("Accept the Terms of Service before creating an account.");
+  try {
+    window.sessionStorage.setItem(SIGNUP_TOS_STORAGE_KEY, TOS_VERSION);
+  } catch {
+    throw new Error("Your browser could not save the Terms of Service acceptance. Please enable session storage and try again.");
+  }
   await supabase.auth.signInWithOAuth({
     provider,
     options: oauthAuthorizeOptions({ provider, mode: "signup", appUrl: APP_URL }),
@@ -286,10 +300,16 @@ export async function completeOAuthReturn() {
   if (!session?.access_token) {
     return false;
   }
+  const signupTermsAccepted =
+    typeof window !== "undefined" &&
+    window.location.pathname === "/signup" &&
+    window.sessionStorage.getItem(SIGNUP_TOS_STORAGE_KEY) === TOS_VERSION;
   const created = await createSession({
     supabaseToken: session.access_token,
     supabaseRefreshToken: session.refresh_token || undefined,
+    tosAccepted: signupTermsAccepted,
   });
+  if (signupTermsAccepted) window.sessionStorage.removeItem(SIGNUP_TOS_STORAGE_KEY);
   // A brand-new account has not accepted the Terms of Service yet: say so, so
   // the caller goes straight to /consent instead of walking into /dashboard
   // and bouncing back out again.
