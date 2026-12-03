@@ -2,15 +2,15 @@
   /* Light boutique overrides — scoped to dashboard content only */
   --dash-bg: #f7f1e9;
   --dash-surface: #ffffff;
-  --dash-border: #eadfd2;
+  --dash-border: #d9c9b8;
   --dash-text: #2a2230;
-  --dash-muted: #6f6673;
-  --dash-accent: #f6077a;
+  --dash-muted: #514853;
+  --dash-accent: #b00055;
   --dash-accent-light: #ffd2e4;
-  --dash-accent-hover: #b00055;
-  --dash-teal: #019a9f;
-  --dash-teal-ink: #00696d;
-  --dash-teal-soft: #ddf4f2;
+  --dash-accent-hover: #8f0045;
+  --dash-teal: #00696d;
+  --dash-teal-ink: #004b4d;
+  --dash-teal-soft: #d7efed;
   --dash-magenta-ink: #b00055;
   --dash-blush: #ffe1ee;
   --dash-orange: #fb7906;
@@ -1177,7 +1177,7 @@
   transform: translateY(-1px);
 }
 .christaLiveButton:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--dash-accent, #f42e79) 35%, transparent);
+  outline: 3px solid var(--dash-accent);
   outline-offset: 3px;
 }
 @keyframes christaLivePulse {
@@ -2039,9 +2039,9 @@
   transition: transform .16s ease, filter .16s ease, background .16s ease;
 }
 .communityBuilderPrimary {
-  background: linear-gradient(110deg, #f42e79, #ff75ad);
+  background: linear-gradient(110deg, #8f0045, #b00055);
   color: #fff;
-  box-shadow: 0 7px 18px rgba(244, 46, 121, .23);
+  box-shadow: 0 7px 18px rgba(143, 0, 69, .23);
 }
 .communityBuilderPrimary:hover,
 .communityBuilderSecondary:hover { transform: translateY(-2px); filter: brightness(1.06); }
@@ -2714,7 +2714,7 @@
 
 .searchInput:focus {
   border-color: var(--dash-teal);
-  box-shadow: 0 0 0 4px rgba(1, 154, 159, 0.12);
+  box-shadow: 0 0 0 4px rgba(0, 105, 109, 0.24);
 }
 
 .searchIcon {
@@ -2730,9 +2730,9 @@
   padding: clamp(24px, 3vw, 42px);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 83% 17%, rgba(1, 154, 159, 0.9), transparent 27%),
-    radial-gradient(circle at 102% 102%, rgba(246, 7, 122, 0.92), transparent 40%),
-    radial-gradient(circle at 38% 115%, rgba(176, 222, 43, 0.28), transparent 34%),
+    radial-gradient(circle at 83% 17%, rgba(0, 105, 109, 0.9), transparent 27%),
+    radial-gradient(circle at 102% 102%, rgba(143, 0, 69, 0.92), transparent 40%),
+    radial-gradient(circle at 38% 115%, rgba(76, 100, 0, 0.3), transparent 34%),
     var(--dash-text);
   box-shadow: 0 28px 70px rgba(42, 34, 48, 0.2);
 }
@@ -2909,7 +2909,7 @@
 }
 
 .cardLink {
-  color: var(--dash-teal-ink);
+  color: var(--card-accent-ink, var(--dash-teal-ink));
   font-size: 12px;
   font-weight: 800;
 }

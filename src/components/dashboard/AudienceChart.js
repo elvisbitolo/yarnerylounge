@@ -142,8 +142,8 @@ export default function AudienceChart() {
         >
           <defs>
             <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f42e79" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#f42e79" stopOpacity="0" />
+              <stop offset="0%" stopColor="#b00055" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#b00055" stopOpacity="0" />
             </linearGradient>
           </defs>
           {Array.from({ length: 4 }).map((_, i) => {
@@ -155,26 +155,26 @@ export default function AudienceChart() {
                 y1={y}
                 x2={pad.left + innerW}
                 y2={y}
-                stroke="#f1f1f5"
+                stroke="#d9c9b8"
                 strokeWidth={1}
               />
             );
           })}
           <path d={areaPath} fill="url(#chartFill)" />
-          <path d={linePath} fill="none" stroke="#f42e79" strokeWidth={2.5} strokeLinejoin="round" />
+          <path d={linePath} fill="none" stroke="#b00055" strokeWidth={2.5} strokeLinejoin="round" />
           {hover >= 0 && hover < n && (
             <line
               x1={xFor(hover)}
               y1={pad.top}
               x2={xFor(hover)}
               y2={pad.top + innerH}
-              stroke="#f42e79"
+              stroke="#b00055"
               strokeWidth={1.5}
               strokeDasharray="3 3"
             />
           )}
           {hover >= 0 && hover < n && (
-            <circle cx={xFor(hover)} cy={yFor(values[hover])} r={4.5} fill="#f42e79" stroke="#fff" strokeWidth={2} />
+            <circle cx={xFor(hover)} cy={yFor(values[hover])} r={4.5} fill="#b00055" stroke="#fff" strokeWidth={2} />
           )}
         </svg>
         {hoverPoint && (

@@ -60,26 +60,40 @@ const LIGHT_ACCENTS = {
 };
 
 const DASHBOARD_LIGHT_ACCENTS = {
-  indigo: "#019A9F",
-  violet: "#F6077A",
-  fuchsia: "#F6077A",
-  rose: "#F6077A",
-  amber: "#FB7906",
-  emerald: "#8FB800",
-  teal: "#019A9F",
-  sky: "#019A9F",
-  slate: "#6F6673",
+  indigo: "#00696D",
+  violet: "#B00055",
+  fuchsia: "#B00055",
+  rose: "#B00055",
+  amber: "#8E4200",
+  emerald: "#4C6400",
+  teal: "#00696D",
+  sky: "#00696D",
+  slate: "#514853",
+};
+
+const DASHBOARD_LIGHT_ACCENT_INKS = {
+  indigo: "#004B4D",
+  violet: "#8F0045",
+  fuchsia: "#8F0045",
+  rose: "#8F0045",
+  amber: "#6E3300",
+  emerald: "#3C5000",
+  teal: "#004B4D",
+  sky: "#004B4D",
+  slate: "#39323C",
 };
 
 export function dashboardCardThemeVars(name) {
   const accent = DASHBOARD_LIGHT_ACCENTS[name] || DASHBOARD_LIGHT_ACCENTS.indigo;
+  const accentInk = DASHBOARD_LIGHT_ACCENT_INKS[name] || DASHBOARD_LIGHT_ACCENT_INKS.indigo;
   return {
     "--card-accent": accent,
+    "--card-accent-ink": accentInk,
     "--card-soft": rgba(accent, 0.1),
     "--card-bg": "#ffffff",
-    "--card-border": "rgba(42, 34, 48, 0.12)",
+    "--card-border": "rgba(42, 34, 48, 0.16)",
     "--card-text": "#2A2230",
-    "--card-muted": "#6F6673",
+    "--card-muted": "#514853",
     "--card-title": "#2A2230",
   };
 }

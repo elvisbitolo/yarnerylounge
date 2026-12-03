@@ -299,7 +299,7 @@ export function UpcomingRooms({ data }) {
               <article
                 key={item.id}
                 className={styles.dashboardRoomCard}
-                style={{ "--dashboard-room-accent": item.color || "var(--dash-accent, #f6077a)" }}
+                style={{ "--dashboard-room-accent": item.color || "var(--dash-accent, #b00055)" }}
               >
                 <Link className={styles.dashboardRoomCover} href={item.href} aria-label={`Enter ${item.title}`}>
                   {item.imageUrl ? (
