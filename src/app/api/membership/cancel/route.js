@@ -68,6 +68,19 @@ export async function POST(req) {
       });
       shopifyCanceledContracts = result.canceled;
       shopifySkippedContracts = result.skipped;
+
+      // A successful mutation response is not enough: verify the customer's
+      // contract list again before removing paid access. This also handles
+      // contracts Shopify had already cancelled (benign/zero-cancel result).
+      const verifiedProfile = await fetchShopifyCustomerProfile(accessToken, origin);
+      const remainingContracts = selectCancellableContracts(verifiedProfile.contractNodes);
+      if (remainingContracts.length > 0) {
+        throw new ShopifyCustomerError(
+          "CANCEL_NOT_VERIFIED",
+          "Shopify still reports an active or otherwise cancellable subscription contract.",
+          502,
+        );
+      }
     } catch (error) {
       if (error.code === "NOT_LINKED") {
         return NextResponse.json(
@@ -96,7 +109,7 @@ export async function POST(req) {
       logError("membership.shopify_cancel_failed", { uid, error: error.message, code: error.code });
       return NextResponse.json(
         {
-          error: "We could not cancel your Shopify subscription. Nothing has changed. Please try again.",
+          error: "We could not confirm the Shopify cancellation. Your Speakeasy membership has not been changed. Please check your Shopify subscription status or try again.",
           code: "SHOPIFY_CANCEL_FAILED",
         },
         { status: 502 },

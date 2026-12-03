@@ -131,7 +131,7 @@ export const CUSTOMER_PROFILE_QUERY = `
       emailAddress {
         emailAddress
       }
-      subscriptionContracts(first: 50) {
+      subscriptionContracts(first: 250) {
         nodes {
           id
           status
