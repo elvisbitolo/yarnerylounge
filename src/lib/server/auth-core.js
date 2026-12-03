@@ -81,6 +81,8 @@ export function mapSupabaseUser(user) {
       (user.email || "").split("@")[0] ||
       "Member",
     photoURL: user.user_metadata?.avatar_url || user.user_metadata?.picture || "",
+    tosAcceptedAt: user.user_metadata?.tosAcceptedAt || "",
+    tosVersion: user.user_metadata?.tosVersion || "",
     role: "member",
   };
 }
