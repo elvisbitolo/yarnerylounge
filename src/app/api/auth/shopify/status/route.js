@@ -20,13 +20,14 @@ export async function GET() {
       where: { id: uid },
       select: {
         shopifyCustomerAccessToken: true,
+        shopifyCustomerRefreshToken: true,
         shopifyCustomerEmail: true,
         shopifyCustomerLinkedAt: true,
       },
     });
     return NextResponse.json({
       ok: true,
-      linked: Boolean(row?.shopifyCustomerAccessToken),
+      linked: Boolean(row?.shopifyCustomerAccessToken || row?.shopifyCustomerRefreshToken),
       email: row?.shopifyCustomerEmail || null,
       linkedAt: row?.shopifyCustomerLinkedAt ? new Date(row.shopifyCustomerLinkedAt).toISOString() : null,
     });

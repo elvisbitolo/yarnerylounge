@@ -1,20 +1,81 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import ShopifyBillingLink from "@/components/ShopifyBillingLink";
 import styles from "../account.module.css";
 
 export default function CancelPlan({ planLabel }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [linked, setLinked] = useState(false);
+  const [shopifyEmail, setShopifyEmail] = useState("");
+  const [statusError, setStatusError] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const [reason, setReason] = useState("");
-  const [note, setNote] = useState("");
+
+  const checkShopifyLink = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/shopify/status", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || "We could not check your Shopify connection.");
+      }
+      setLinked(Boolean(data.linked));
+      setShopifyEmail(data.email || "");
+      setStatusError("");
+    } catch (err) {
+      setStatusError(err.message || "We could not check your Shopify connection.");
+      setLinked(false);
+    } finally {
+      setChecking(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadShopifyStatus() {
+      try {
+        const response = await fetch("/api/auth/shopify/status", {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "We could not check your Shopify connection.");
+        }
+        if (active) {
+          setLinked(Boolean(data.linked));
+          setShopifyEmail(data.email || "");
+          setStatusError("");
+        }
+      } catch (err) {
+        if (active) {
+          setStatusError(err.message || "We could not check your Shopify connection.");
+          setLinked(false);
+        }
+      } finally {
+        if (active) setChecking(false);
+      }
+    }
+
+    loadShopifyStatus();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function cancel() {
-    if (busy || !window.confirm(`Cancel your ${planLabel} plan now? Paid access and recurring billing will end immediately.`)) return;
+    if (busy || checking || !linked) return;
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel your ${planLabel} membership? Your paid access and recurring billing will end immediately.`,
+    );
+    if (!confirmed) return;
+
     setBusy(true);
     setError("");
     try {
@@ -22,47 +83,110 @@ export default function CancelPlan({ planLabel }) {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, note }),
+        body: JSON.stringify({}),
         cache: "no-store",
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) throw new Error(data.error || "Cancellation failed.");
+      if (!response.ok || !data.ok) {
+        if (["LINK_SHOPIFY", "RELINK_REQUIRED"].includes(data.code)) {
+          setLinked(false);
+          setError("Your Shopify connection needs attention. Please connect it again before cancelling.");
+        } else {
+          throw new Error(data.error || "Cancellation failed. Please try again.");
+        }
+        return;
+      }
       setDone(true);
       router.refresh();
     } catch (err) {
-      setError(err.message || "We could not cancel your plan. Please try again.");
+      setError(err.message || "We could not cancel your membership. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
   if (done) {
-    return <p className={styles.formSaved} role="status">Your plan and recurring billing are cancelled. You are now on the free Flirting tier.</p>;
+    return (
+      <div className={styles.cancelSuccess} role="status">
+        <strong>Your membership has been cancelled.</strong>
+        <p>Your recurring Shopify billing has been stopped and your account is now on the free Flirting tier.</p>
+      </div>
+    );
   }
 
   return (
-    <div className={styles.cancelPlan}>
+    <section className={styles.cancelPlan} aria-labelledby="cancel-membership-title">
       <div>
-        <h3 className={styles.cancelTitle}>Cancel paid plan</h3>
-        <p className={styles.cancelCopy}>Cancellation takes effect immediately. Once Shopify billing is linked once, paid access and recurring billing both end here without a separate Shopify visit.</p>
-        <ShopifyBillingLink className={styles.link} wrapperClassName={styles.cancelCopy} message="Before cancelling, link your Shopify billing once." />
+        <h3 className={styles.cancelTitle} id="cancel-membership-title">Cancel paid membership</h3>
+        <p className={styles.cancelCopy}>
+          To cancel safely, first connect the Shopify account you used when you subscribed.
+          We will bring you back here automatically when the connection is complete.
+        </p>
       </div>
-      <label className={styles.cancelFeedbackLabel} htmlFor="cancel-reason">Would you mind telling us why? (optional)</label>
-      <select id="cancel-reason" className={styles.input} value={reason} onChange={(event) => setReason(event.target.value)}>
-        <option value="">Choose a reason</option>
-        <option value="too_expensive">The plan is too expensive</option>
-        <option value="not_using">I am not using the membership enough</option>
-        <option value="missing_features">It does not have what I need</option>
-        <option value="technical_issues">I experienced technical issues</option>
-        <option value="taking_a_break">I am taking a break</option>
-        <option value="other">Other</option>
-      </select>
-      <label className={styles.cancelFeedbackLabel} htmlFor="cancel-note">Anything else? (optional)</label>
-      <textarea id="cancel-note" className={styles.textarea} rows={3} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} placeholder="Share any feedback that could help us improve." />
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
-      <button type="button" className={styles.cancelButton} onClick={cancel} disabled={busy}>
-        {busy ? "Canceling plan…" : "Cancel plan immediately"}
-      </button>
-    </div>
+
+      <div className={styles.cancelSteps}>
+        <div className={styles.cancelStep}>
+          <span className={styles.cancelStepNumber}>1</span>
+          <div className={styles.cancelStepContent}>
+            <strong>Connect your Shopify account</strong>
+            <p>Use the same email address you used for your membership.</p>
+            {checking ? (
+              <p className={styles.cancelStatus}>Checking your Shopify connection…</p>
+            ) : linked ? (
+              <div className={styles.cancelConnected} role="status">
+                <span aria-hidden="true">✓</span>
+                <span>
+                  Shopify is connected{shopifyEmail ? ` as ${shopifyEmail}` : ""}.
+                </span>
+              </div>
+            ) : (
+              <>
+                {statusError ? <p className={styles.cancelError} role="alert">{statusError}</p> : null}
+                <a className={styles.cancelConnectButton} href="/api/auth/shopify/link">
+                  Connect Shopify account
+                </a>
+                <p className={styles.cancelSmallPrint}>
+                  Shopify will open securely. Sign in and approve the connection. You will return to this page automatically.
+                </p>
+                <button
+                  type="button"
+                  className={styles.cancelRetryButton}
+                  onClick={() => { setChecking(true); checkShopifyLink(); }}
+                  disabled={checking}
+                >
+                  I have connected — check again
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className={`${styles.cancelStep} ${!linked ? styles.cancelStepLocked : ""}`}>
+          <span className={styles.cancelStepNumber}>2</span>
+          <div className={styles.cancelStepContent}>
+            <strong>Cancel your membership</strong>
+            <p>
+              {linked
+                ? "Your Shopify account is connected. You can now cancel your paid membership."
+                : "This step becomes available after Shopify confirms your account connection."}
+            </p>
+            <button
+              type="button"
+              className={styles.cancelButton}
+              onClick={cancel}
+              disabled={!linked || checking || busy}
+              aria-disabled={!linked || checking || busy}
+            >
+              {busy ? "Cancelling membership…" : "Cancel membership"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {error ? <p className={styles.cancelError} role="alert">{error}</p> : null}
+      <p className={styles.cancelNotice}>
+        Cancellation takes effect immediately. Your paid features will end and your account will move to the free Flirting tier.
+      </p>
+    </section>
   );
 }
