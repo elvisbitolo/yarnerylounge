@@ -26,7 +26,7 @@ export async function GET() {
     });
     return NextResponse.json({
       ok: true,
-      linked: Boolean(row?.shopifyCustomerAccessToken),
+      linked: Boolean(row?.shopifyCustomerAccessToken || row?.shopifyCustomerRefreshToken),
       email: row?.shopifyCustomerEmail || null,
       linkedAt: row?.shopifyCustomerLinkedAt ? new Date(row.shopifyCustomerLinkedAt).toISOString() : null,
     });
