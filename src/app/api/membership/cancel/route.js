@@ -109,7 +109,7 @@ export async function POST(req) {
       logError("membership.shopify_cancel_failed", { uid, error: error.message, code: error.code });
       return NextResponse.json(
         {
-          error: "We could not cancel your Shopify subscription. Nothing has changed. Please try again.",
+          error: "We could not confirm the Shopify cancellation. Your Speakeasy membership has not been changed. Please check your Shopify subscription status or try again.",
           code: "SHOPIFY_CANCEL_FAILED",
         },
         { status: 502 },
