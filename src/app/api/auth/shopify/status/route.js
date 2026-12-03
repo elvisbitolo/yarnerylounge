@@ -20,6 +20,7 @@ export async function GET() {
       where: { id: uid },
       select: {
         shopifyCustomerAccessToken: true,
+        shopifyCustomerRefreshToken: true,
         shopifyCustomerEmail: true,
         shopifyCustomerLinkedAt: true,
       },
