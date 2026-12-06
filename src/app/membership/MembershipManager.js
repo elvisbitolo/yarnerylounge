@@ -28,7 +28,14 @@ async function postJson(url, payload) {
   return data;
 }
 
-export default function MembershipManager({ currentTier, canManage, isStaff = false, tiers }) {
+export default function MembershipManager({
+  currentTier,
+  canManage,
+  isStaff = false,
+  tiers,
+  memberName = "",
+  memberEmail = "",
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [reason, setReason] = useState("");
@@ -64,6 +71,11 @@ export default function MembershipManager({ currentTier, canManage, isStaff = fa
       <div className={styles.managerHeader}>
         <div>
           <h2 className={styles.managerTitle} id="membership-manager-title">Manage your membership</h2>
+          <p className={styles.managerMember}>
+            <span className={styles.managerMemberLabel}>Member</span>
+            <strong>{memberName || "Member"}</strong>
+            {memberEmail ? <span className={styles.managerEmail}>{memberEmail}</span> : null}
+          </p>
           <p className={styles.managerCurrent}>
             {isStaff ? "Saved billing plan" : "Saved plan"}: <strong>{currentLabel}</strong>
           </p>
@@ -87,6 +99,12 @@ export default function MembershipManager({ currentTier, canManage, isStaff = fa
           <div className={styles.managerGrid}>
             <div className={styles.managerBlock}>
               <h3 className={styles.managerBlockTitle}>Upgrade</h3>
+              {(memberName || memberEmail) && (
+                <p className={styles.managerIdentity}>
+                  Upgrading <strong>{memberName || "this member"}</strong>
+                  {memberEmail ? <> · {memberEmail}</> : null}
+                </p>
+              )}
               {upgrades.length ? (
                 upgrades.map((tier) => (
                   <div className={styles.managerTierRow} key={tier.tier}>

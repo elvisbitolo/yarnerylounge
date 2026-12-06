@@ -202,6 +202,8 @@ export default async function MembershipPage() {
         {user && savedTier && (
           <MembershipManager
             currentTier={savedTier}
+            memberName={userDoc?.name || ""}
+            memberEmail={userDoc?.email || user?.email || ""}
             canManage={Boolean(userDoc) && canSelfManageMembership(userDoc.role)}
             isStaff={isStaff}
             tiers={managerTiers}

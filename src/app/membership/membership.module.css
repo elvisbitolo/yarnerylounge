@@ -261,6 +261,38 @@
   margin: 0;
 }
 
+.managerMember {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #f7ecfa;
+}
+
+.managerMemberLabel {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8d7c99;
+}
+
+.managerEmail {
+  font-size: 13px;
+  color: #cdb9d8;
+}
+
+.managerIdentity {
+  font-size: 13px;
+  color: #cdb9d8;
+  margin: 0 0 10px;
+}
+
+.managerIdentity strong {
+  color: #f7ecfa;
+}
+
 .managerCurrent {
   font-size: 13px;
   color: #8d7c99;
