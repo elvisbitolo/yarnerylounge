@@ -37,7 +37,6 @@ const MEMBER_ROUTES = {
   "/account/settings": ["/account", "Account"],
   "/account/membership": ["/account", "Account"],
   "/account/hobbies": ["/account", "Account"],
-  "/settings/social": ["/account/settings", "Settings"],
   "/articles": ["/dashboard", "Dashboard"],
   "/articles/new": ["/articles", "Articles"],
   "/perks/shop": ["/dashboard", "Dashboard"],
