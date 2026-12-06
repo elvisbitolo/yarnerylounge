@@ -1378,7 +1378,6 @@ export default function RoomClient({
                 <LogOut size={15} />
                 <span>{t("leave")}</span>
               </button>
-              {!viewer && }
               {!viewer && (
                 <div className={styles.effectsWrap}>
                   <button
