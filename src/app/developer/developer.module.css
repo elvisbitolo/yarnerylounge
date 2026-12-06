@@ -5,3 +5,4 @@
 .eventError,.eventWarning,.eventInfo{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;text-transform:uppercase}.eventError{color:#ffb0b0;background:#4a2228}.eventWarning{color:#f0c58a;background:#3b3020}.eventInfo{color:#9de4bd;background:#1b3b2b}
 
 .authErrorDetails{white-space:normal!important;min-width:220px;max-width:360px;line-height:1.5;overflow-wrap:anywhere}
+.actorEmail{display:block;margin-top:2px;color:#8f8a98;font-size:10px;line-height:1.4;overflow-wrap:anywhere}

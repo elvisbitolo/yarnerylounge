@@ -52,17 +52,32 @@ async function loadSystemSnapshot() {
       where: { action: { not: "jitsi.network.sample" }, metadata: { path: ["category"], not: null } },
       orderBy: { createdAt: "desc" },
       take: 100,
-      select: { id: true, actorId: true, actorName: true, action: true, targetId: true, metadata: true, createdAt: true },
+      select: {
+        id: true,
+        actorId: true,
+        actorName: true,
+        action: true,
+        targetId: true,
+        metadata: true,
+        createdAt: true,
+        actor: { select: { name: true, email: true } },
+      },
     });
-    snapshot.activityEvents = rows.map((row) => ({
-      id: row.id,
-      actorId: row.actorId,
-      actorName: row.actorName || "Member",
-      action: row.action,
-      targetId: row.targetId,
-      createdAt: row.createdAt,
-      ...(row.metadata && typeof row.metadata === "object" ? row.metadata : {}),
-    }));
+    snapshot.activityEvents = rows.map((row) => {
+      const storedName = row.actorName && row.actorName !== "Member" ? row.actorName.trim() : "";
+      const joinedName = String(row.actor?.name || "").trim();
+      const joinedEmail = String(row.actor?.email || "").trim();
+      return {
+        id: row.id,
+        actorId: row.actorId,
+        actorName: joinedName || storedName || joinedEmail || "Member",
+        actorEmail: joinedEmail,
+        action: row.action,
+        targetId: row.targetId,
+        createdAt: row.createdAt,
+        ...(row.metadata && typeof row.metadata === "object" ? row.metadata : {}),
+      };
+    });
   } catch {
     snapshot.activityEvents = null;
   }
@@ -210,7 +225,12 @@ export default async function DeveloperPage() {
                   {snapshot.activityEvents.map((event) => (
                     <tr key={event.id}>
                       <td>{new Date(event.createdAt).toLocaleString()}</td>
-                      <td>{event.actorName}</td>
+                      <td>
+                        <span>{event.actorName}</span>
+                        {event.actorEmail && event.actorEmail !== event.actorName ? (
+                          <span className={styles.actorEmail}>{event.actorEmail}</span>
+                        ) : null}
+                      </td>
                       <td>{event.category || "system"}</td>
                       <td>{event.action}</td>
                       <td><span className={event.severity === "error" || event.severity === "critical" ? styles.eventError : event.severity === "warning" ? styles.eventWarning : styles.eventInfo}>{event.severity || "error"}</span></td>
