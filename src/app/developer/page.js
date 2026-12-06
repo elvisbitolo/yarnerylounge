@@ -3,11 +3,24 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/server/auth";
 import { getPrisma } from "@/lib/db/prisma";
 import { listRecordings, getRecordingsStorageUsage } from "@/lib/server/recordings";
+import { tierLabel } from "@/lib/server/plans";
 import styles from "./developer.module.css";
 
 export const dynamic = "force-dynamic";
 
 const DEVELOPER_EMAIL = "elvisbitolo11@gmail.com";
+const TIER_RANK = { flirting: 0, "hooking-up": 1, "moving-in": 2 };
+
+function normTier(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+function tierRank(value) {
+  return TIER_RANK[normTier(value)] ?? -1;
+}
 
 async function loadSystemSnapshot() {
   const snapshot = {
@@ -60,7 +73,7 @@ async function loadSystemSnapshot() {
         targetId: true,
         metadata: true,
         createdAt: true,
-        actor: { select: { name: true, email: true } },
+        actor: { select: { name: true, email: true, plan: true } },
       },
     });
     snapshot.activityEvents = rows.map((row) => {
@@ -72,6 +85,7 @@ async function loadSystemSnapshot() {
         actorId: row.actorId,
         actorName: joinedName || storedName || joinedEmail || "Member",
         actorEmail: joinedEmail,
+        memberPlan: String(row.actor?.plan || "").trim(),
         action: row.action,
         targetId: row.targetId,
         createdAt: row.createdAt,
@@ -80,6 +94,80 @@ async function loadSystemSnapshot() {
     });
   } catch {
     snapshot.activityEvents = null;
+  }
+
+  // Attach the purchased plan (from the Shopify payment ledger) and the member's
+  // live subscription so the activity log shows what tier was bought and whether
+  // the member currently reflects it (applied / higher kept / canceled).
+  try {
+    if (snapshot.activityEvents?.length) {
+      const prisma = getPrisma();
+      const orderIds = [
+        ...new Set(
+          snapshot.activityEvents
+            .filter((event) => String(event.action || "").startsWith("membership.") && event.targetId)
+            .map((event) => String(event.targetId))
+        ),
+      ];
+      const actorIds = [
+        ...new Set(
+          snapshot.activityEvents
+            .filter((event) => event.actorId)
+            .map((event) => String(event.actorId))
+        ),
+      ];
+      const [payments, subscriptions] = await Promise.all([
+        orderIds.length
+          ? prisma.membershipPayment.findMany({
+              where: { providerOrderId: { in: orderIds } },
+              select: { providerOrderId: true, tier: true, plan: true, status: true, paidAt: true },
+            })
+          : [],
+        actorIds.length
+          ? prisma.subscription.findMany({
+              where: { OR: [{ userId: { in: actorIds } }, { id: { in: actorIds } }] },
+              select: { id: true, userId: true, tier: true, status: true, shopifyOrderId: true },
+            })
+          : [],
+      ]);
+      const byOrder = new Map(payments.map((payment) => [payment.providerOrderId, payment]));
+      const subByUser = new Map();
+      for (const sub of subscriptions) {
+        if (sub.userId) subByUser.set(String(sub.userId), sub);
+        subByUser.set(String(sub.id), sub);
+      }
+      snapshot.activityEvents = snapshot.activityEvents.map((event) => {
+        const payment = byOrder.get(String(event.targetId || ""));
+        const sub = subByUser.get(String(event.actorId || ""));
+        const orderedTier = String(payment?.tier || event.tier || "").trim();
+        const subTier = String(sub?.tier || "").trim();
+        const effectiveTier = subTier || event.memberPlan || "";
+        const subStatus = String(sub?.status || "").trim();
+        const inactive = subStatus === "canceled" || subStatus === "inactive";
+        const planState = !orderedTier
+          ? null
+          : inactive
+            ? "inactive"
+            : normTier(effectiveTier) === normTier(orderedTier)
+              ? "applied"
+              : tierRank(effectiveTier) > tierRank(orderedTier)
+                ? "superseded"
+                : "not_applied";
+        return {
+          ...event,
+          orderedTier,
+          orderedPlan: String(payment?.plan || event.plan || "").trim(),
+          orderStatus: String(payment?.status || "").trim(),
+          subTier,
+          subStatus,
+          subOrder: String(sub?.shopifyOrderId || "").trim(),
+          effectiveTier,
+          planState,
+        };
+      });
+    }
+  } catch {
+    // Plan enrichment is best-effort; the activity list still renders without it.
   }
 
   try {
@@ -220,7 +308,7 @@ export default async function DeveloperPage() {
           ) : (
             <div className={styles.networkTableWrap}>
               <table className={styles.networkTable}>
-                <thead><tr><th>Time</th><th>Member</th><th>Category</th><th>Event</th><th>Severity</th><th>Details</th><th>Reference</th></tr></thead>
+                <thead><tr><th>Time</th><th>Member</th><th>Plan</th><th>Category</th><th>Event</th><th>Severity</th><th>Details</th><th>Reference</th></tr></thead>
                 <tbody>
                   {snapshot.activityEvents.map((event) => (
                     <tr key={event.id}>
@@ -230,6 +318,39 @@ export default async function DeveloperPage() {
                         {event.actorEmail && event.actorEmail !== event.actorName ? (
                           <span className={styles.actorEmail}>{event.actorEmail}</span>
                         ) : null}
+                      </td>
+                      <td>
+                        {event.orderedTier ? (
+                          <div className={styles.planCell}>
+                            <span>{tierLabel(event.orderedTier)}</span>
+                            {event.planState === "applied" ? (
+                              <span className={styles.planOk}>Applied</span>
+                            ) : event.planState === "inactive" ? (
+                              <span className={styles.planWarn}>
+                                Canceled · now {tierLabel(event.effectiveTier)}
+                              </span>
+                            ) : event.planState === "superseded" ? (
+                              <span className={styles.planOk}>
+                                Higher plan · now {tierLabel(event.effectiveTier)}
+                              </span>
+                            ) : event.planState === "not_applied" ? (
+                              <span className={styles.planWarn}>
+                                Not applied · now {tierLabel(event.effectiveTier)}
+                              </span>
+                            ) : event.effectiveTier ? (
+                              <span className={styles.planMuted}>Member now {tierLabel(event.effectiveTier)}</span>
+                            ) : null}
+                          </div>
+                        ) : event.effectiveTier ? (
+                          <div className={styles.planCell}>
+                            <span>{tierLabel(event.effectiveTier)}</span>
+                            {event.subStatus && event.subStatus !== "active" ? (
+                              <span className={styles.planWarn}>{event.subStatus}</span>
+                            ) : null}
+                          </div>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                       <td>{event.category || "system"}</td>
                       <td>{event.action}</td>

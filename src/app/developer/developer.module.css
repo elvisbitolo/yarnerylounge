@@ -6,3 +6,7 @@
 
 .authErrorDetails{white-space:normal!important;min-width:220px;max-width:360px;line-height:1.5;overflow-wrap:anywhere}
 .actorEmail{display:block;margin-top:2px;color:#8f8a98;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.planCell{display:flex;flex-direction:column;gap:3px}
+.planOk{color:#9de4bd;font-size:10px;font-weight:700}
+.planWarn{color:#f0c58a;font-size:10px;font-weight:700}
+.planMuted{color:#8f8a98;font-size:10px}

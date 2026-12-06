@@ -374,15 +374,22 @@ export async function POST(req) {
           });
         });
         {
-          const member = await getPrisma().user.findFirst({ where: { email }, select: { id: true, name: true } }).catch(() => null);
-          if (member) await recordDeveloperEvent({
-            actorId: member.id, actorName: member.name,
-            action: "membership.upgrade.succeeded",
-            targetId: data?.id?.toString?.() || null,
-            severity: "info", category: "membership",
-            summary: "Shopify confirmed payment and membership processing completed.",
-            metadata: { provider: "shopify", topic },
-          });
+          const member = await getPrisma().user.findFirst({ where: { email }, select: { id: true, name: true, email: true } }).catch(() => null);
+          if (member) {
+            const variant = mapShopifyLineItems(data.line_items || []);
+            await recordDeveloperEvent({
+              actorId: member.id, actorName: member.name || member.email,
+              action: "membership.upgrade.succeeded",
+              targetId: data?.id?.toString?.() || null,
+              severity: "info", category: "membership",
+              summary: "Shopify confirmed payment and membership processing completed.",
+              metadata: {
+                provider: "shopify",
+                topic,
+                ...(variant ? { tier: variant.tier, plan: variant.plan } : {}),
+              },
+            });
+          }
         }
         break;
       case "orders/cancelled":
