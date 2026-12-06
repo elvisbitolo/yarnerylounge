@@ -191,7 +191,6 @@ export default function RoomClient({
   const [recordNotice, setRecordNotice] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const [mountKey, setMountKey] = useState(0);
-  const [connectAt, setConnectAt] = useState(0);
   const [connStalled, setConnStalled] = useState(false);
 
   // ---- Background music (played by AmbientAudio; this header only asks) ----
@@ -282,8 +281,6 @@ export default function RoomClient({
   // Always-on lounges are joinable any time; only scheduled (non-alwaysOn)
   // rooms gate on the next upcoming start for non-hosts.
   const waiting = !alwaysOn && Boolean(opensAt) && !isHost && now < opensAt;  const waitSeconds = waiting ? Math.max(0, Math.ceil((opensAt - now) / 1000)) : 0;
-  const connectSeconds =
-    phase === "connecting" && connectAt ? Math.max(0, Math.floor((now - connectAt) / 1000)) : 0;
 
   // Keep mirrored refs current. These are read only from Jitsi event
   // callbacks, watchdogs and async media code — never during render — so
@@ -438,7 +435,6 @@ export default function RoomClient({
 
     const at = nowMs();
     connectAtRef.current = at;
-    setConnectAt(at);
     setConnStalled(false);
     setConnStatus("connecting");
     setPhase("connecting");
@@ -875,7 +871,6 @@ export default function RoomClient({
         logDevTiming("JAAS joined room", connectAtRef.current);
         connectAtRef.current = 0;
       }
-      setConnectAt(0);
       markConnected({ conferenceJoined: true });
     };
 
@@ -891,7 +886,6 @@ export default function RoomClient({
       clearWatchdogs();
       clearRecordingPending();
       connectAtRef.current = 0;
-      setConnectAt(0);
       setConnStalled(false);
       setConnStatus("connecting");
       setPhase("idle");
@@ -989,7 +983,6 @@ export default function RoomClient({
     stopAllMedia();
     disposeApi();
     connectAtRef.current = 0;
-    setConnectAt(0);
     setConnStalled(false);
     router.push("/rooms");
   }
@@ -1058,7 +1051,6 @@ export default function RoomClient({
     disposeApi();
     stopAllMedia();
     connectAtRef.current = 0;
-    setConnectAt(0);
     setConnStalled(false);
     setRoomError(null);
     setConnStatus("connecting");
