@@ -2992,6 +2992,10 @@
 }
 
 .stageJoinCard {
+  /* The broad Jitsi iframe sizing rule must never stretch this overlay card. */
+  width: fit-content !important;
+  height: auto !important;
+  min-height: 0 !important;
   pointer-events: auto;
   display: flex;
   flex-direction: column;
@@ -3521,6 +3525,9 @@
   }
 
   .stageJoinCard {
+    width: fit-content !important;
+    height: auto !important;
+    min-height: 0 !important;
     gap: 12px;
     max-width: 100%;
     padding: 0;
