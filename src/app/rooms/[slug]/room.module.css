@@ -3421,3 +3421,195 @@
   .participantActions { grid-template-columns: 1fr 1fr; }
   .participantActions button { min-height: 46px; }
 }
+
+
+/* Compact, touch-first room layout. The meeting stage owns the remaining
+   viewport height; controls stay reachable without competing with video. */
+.mobileLeaveButton {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .page {
+    height: calc(100dvh - 60px);
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .roomWrap {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .liveRoom {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .roomHeader {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 10px 12px;
+  }
+
+  .roomHeaderCopy {
+    width: 100%;
+  }
+
+  .roomHeaderTitle {
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  .roomHeaderDesc {
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .roomHeaderMeta {
+    display: grid;
+    width: 100%;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .participantsTrigger {
+    display: none;
+  }
+
+  .liveViewers {
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 8px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .mobileLeaveButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 7px;
+    border: 1px solid rgba(244, 46, 121, 0.45);
+    border-radius: 999px;
+    background: rgba(244, 46, 121, 0.12);
+    color: #c2185b;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .effectsWrap {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .effectsTrigger,
+  .recordBtn,
+  .recordBtnLive {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 7px;
+    font-size: 10px;
+  }
+
+  .effectsMenu {
+    right: 0;
+    max-width: calc(100vw - 24px);
+  }
+
+  .roomActionBar {
+    display: none;
+  }
+
+  .jitsiStage {
+    min-height: 0;
+    width: 100%;
+  }
+
+  .stageJoin {
+    padding: 16px;
+  }
+
+  .stageJoinCard {
+    gap: 12px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .stageJoinSpinner {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stageJoinTitle {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .roomHeader {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .roomHeaderMeta {
+    gap: 5px;
+  }
+
+  .liveViewers {
+    padding-inline: 6px;
+    font-size: 9px;
+  }
+
+  .mobileLeaveButton,
+  .effectsTrigger,
+  .recordBtn,
+  .recordBtnLive {
+    min-height: 36px;
+    padding-inline: 5px;
+    font-size: 9px;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 900px) {
+  .roomHeader {
+    gap: 5px;
+    padding-block: 6px;
+  }
+
+  .roomHeaderDesc {
+    display: none;
+  }
+
+  .mobileLeaveButton,
+  .effectsTrigger,
+  .recordBtn,
+  .recordBtnLive {
+    min-height: 34px;
+  }
+}
