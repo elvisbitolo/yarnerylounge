@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 192 192">
+  <image href="/icon-192.png" xlink:href="/icon-192.png" width="192" height="192" preserveAspectRatio="xMidYMid meet">
+    <animateTransform
+      attributeName="transform"
+      attributeType="XML"
+      type="rotate"
+      from="0 96 96"
+      to="360 96 96"
+      dur="3s"
+      repeatCount="indefinite" />
+  </image>
+</svg>
