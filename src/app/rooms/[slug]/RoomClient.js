@@ -1258,29 +1258,6 @@ export default function RoomClient({
                   )}
                 </div>
 
-                <div className={styles.prejoinToggles}>
-                  <button
-                    type="button"
-                    className={videoDesired ? styles.prejoinToggleOn : styles.prejoinToggle}
-                    onClick={toggleCamera}
-                    aria-pressed={videoDesired}
-                  >
-                    {videoDesired ? <Camera size={16} /> : <CameraOff size={16} />}
-                    {videoDesired ? t("turnOffCam") : t("turnOnCam")}
-                  </button>
-                  {!audioLocked && (
-                    <button
-                      type="button"
-                      className={micDesired ? styles.prejoinToggleOn : styles.prejoinToggle}
-                      onClick={toggleMic}
-                      aria-pressed={micDesired}
-                    >
-                      {micDesired ? <Mic size={16} /> : <MicOff size={16} />}
-                      {micDesired ? t("muteMic") : t("unmuteMic")}
-                    </button>
-                  )}
-                </div>
-
                 {videoDesired && videoStatus === "starting" && (
                   <p className={styles.watchNote}>{t("startCamera")}</p>
                 )}
@@ -1293,20 +1270,10 @@ export default function RoomClient({
                 <MicOff size={14} /> Audio is always off in this lounge — cameras stay on for company.
               </p>
             ) : null}
-            {raiseHandToTalk && !viewer && (
-              <p className={styles.watchNote}>
-                <Hand size={14} /> Raise your hand to talk — the host will invite you to speak.
-              </p>
-            )}
             {inlineError && <p className={styles.error}>{inlineError}</p>}
             <button className={styles.join} onClick={handleJoin} disabled={phase === "authenticating"}>
               {phase === "authenticating" ? t("joining") : alwaysOn ? "Pop in" : isBroadcast ? "Join as viewer" : "Join lounge"}
             </button>
-            <p className={styles.watchNote}>
-              {viewer
-                ? "Your browser will not ask for your camera or microphone."
-                : "Your browser will ask for camera & mic access when you join."}
-            </p>
           </div>
         </div>
       </div>
