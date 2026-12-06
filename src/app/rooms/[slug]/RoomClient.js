@@ -1377,7 +1377,16 @@ export default function RoomClient({
                 <span className={styles.liveDot} aria-hidden="true" />
                 {t("live")} · {participantCount}
               </span>
-              {!viewer && <button type="button" className={styles.flipCameraBtn} onClick={flipCamera} disabled={!videoDesired || phase !== "connected"} aria-label="Switch front or rear camera" title="Switch camera"><SwitchCamera size={16} />Flip</button>}
+              <button
+                type="button"
+                className={styles.mobileLeaveButton}
+                onClick={handleLeave}
+                aria-label={t("leave")}
+              >
+                <LogOut size={15} />
+                <span>{t("leave")}</span>
+              </button>
+              {!viewer && }
               {!viewer && (
                 <div className={styles.effectsWrap}>
                   <button
@@ -1491,16 +1500,9 @@ export default function RoomClient({
               >
                 <div className={styles.stageJoinCard}>
                   <span className={styles.stageJoinSpinner} aria-hidden="true" />
-                  <p className={styles.stageJoinTitle}>{t("connectingRoom")}</p>
-                  <p className={styles.stageJoinRoom}>{roomName}</p>
-                  <p className={styles.stageJoinHint}>
-                    {connStalled
-                      ? t("connectingStalled")
-                      : connectSeconds > 2
-                        ? t("connectingElapsed", { seconds: String(connectSeconds) })
-                        : t("connectingShortWait")}
+                  <p className={styles.stageJoinTitle}>
+                    {connStalled ? "Still connecting…" : "Entering room…"}
                   </p>
-                  <p className={styles.stageJoinRecording}>{t("recordingJoinNotice")}</p>
                 </div>
               </div>
             )}
