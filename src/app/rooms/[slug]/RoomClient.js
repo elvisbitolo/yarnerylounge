@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogOut, Camera, CameraOff, SwitchCamera, SlidersHorizontal, Mic, MicOff, RefreshCcw, WifiOff, Hand } from "lucide-react";
+import { LogOut, Camera, CameraOff, SlidersHorizontal, Mic, MicOff, RefreshCcw, WifiOff, Hand } from "lucide-react";
 import BackButton from "@/components/BackButton";
 import AmbientAudio from "@/components/AmbientAudio";
 import RoomMusicPicker from "@/components/RoomMusicPicker";
@@ -585,19 +585,6 @@ export default function RoomClient({
     }
   }
 
-  function flipCamera() {
-    if (!videoDesiredRef.current || viewer) return;
-    const next = cameraFacingModeRef.current === "user" ? "environment" : "user";
-    cameraFacingModeRef.current = next;
-    if (phaseRef.current === "connected") {
-      const api = apiRef.current;
-      if (!api) { setCameraMsg("Camera controls are not ready yet."); return; }
-      try { api.executeCommand("toggleCamera", next); setCameraMsg(""); }
-      catch { setCameraMsg("Unable to switch cameras. Please try again."); }
-      return;
-    }
-    startDetecting();
-  }
 
   function applyBackgroundEffect(effect) {
     const api = apiRef.current;
@@ -1272,7 +1259,6 @@ export default function RoomClient({
                 </div>
 
                 <div className={styles.prejoinToggles}>
-                  <button type="button" className={styles.flipCameraBtn} onClick={flipCamera} disabled={!videoDesired || videoStatus !== "ready"} aria-label="Switch front or rear camera" title="Switch camera"><SwitchCamera size={16} />Flip</button>
                   <button
                     type="button"
                     className={videoDesired ? styles.prejoinToggleOn : styles.prejoinToggle}
