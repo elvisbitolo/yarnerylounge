@@ -684,6 +684,7 @@
     "recordingStartHint": "Diese Lounge aufnehmen",
     "recordingStopHint": "Aufnahme beenden",
     "recordFail": "Der Aufnahmestatus konnte nicht geändert werden. Bitte erneut versuchen.",
+    "recordTimeout": "Die Aufnahme wurde nicht gestartet. Aufnahme ist ein kostenpflichtiges Add-on — prüfen Sie, ob es im Konto aktiviert ist und eine Zahlungsmethode hinterlegt ist, und versuchen Sie es erneut.",
     "playMusic": "Musik starten",
     "stopMusic": "Musik stoppen"
   },

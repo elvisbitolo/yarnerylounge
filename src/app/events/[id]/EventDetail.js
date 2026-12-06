@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { googleCalendarUrl } from "@/lib/ics-core";
 import styles from "../events.module.css";
 
 function formatDate(iso) {
@@ -25,6 +26,7 @@ export default function EventDetail({ event, uid, userName }) {
   const [rsvpMsg, setRsvpMsg] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [purchasedKeys, setPurchasedKeys] = useState(new Set());
+  const [origin, setOrigin] = useState("");
 
   const loadAttendees = useCallback(async () => {
     try {
@@ -47,6 +49,11 @@ export default function EventDetail({ event, uid, userName }) {
       .then((data) => data && setPurchasedKeys(new Set(data.keys)))
       .catch(() => {});
   }, [loadAttendees]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read window.origin once after mount; rendering it during SSR would mismatch
+    setOrigin(window.location.origin);
+  }, []);
 
   async function handleRsvp() {
     setBusy(true);
@@ -76,6 +83,17 @@ export default function EventDetail({ event, uid, userName }) {
   const isPaid = Number(event.purchasePriceCents) > 0;
   const purchased = purchasedKeys.has(`event:${event.id}`);
   const joinDisabled = busy || (atCapacity && !attendees.mine);
+  const endIso =
+    event.endTime || new Date(new Date(event.startTime).getTime() + 60 * 60 * 1000).toISOString();
+  const roomUrl = event.roomSlug && origin ? `${origin}/rooms/${event.roomSlug}` : "";
+  const gcalUrl = googleCalendarUrl({
+    title: event.title,
+    description: event.description,
+    startTime: event.startTime,
+    endTime: endIso,
+    location: event.roomSlug ? "Yarnery Lounge" : "",
+    url: roomUrl,
+  });
 
   return (
     <section className={styles.eventCard}>
@@ -148,6 +166,16 @@ export default function EventDetail({ event, uid, userName }) {
           <a className={styles.calendar} href={`/api/events/${event.id}/ics`}>
             Add to calendar
           </a>
+          {gcalUrl && (
+            <a
+              className={styles.calendar}
+              href={gcalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google Calendar
+            </a>
+          )}
           {event.roomSlug && (
             <Link className={styles.join} href={`/rooms/${event.roomSlug}`}>
               Join the lounge

@@ -5,7 +5,11 @@
 // user-visible, only the window is.
 
 import { NextResponse } from "next/server";
-import { purgeExpiredRecordings, TRASH_RETENTION_DAYS } from "@/lib/server/recordings";
+import {
+  purgeExpiredRecordings,
+  trashExpiredRecordings,
+  TRASH_RETENTION_DAYS,
+} from "@/lib/server/recordings";
 import { logError } from "@/lib/server/log";
 
 export const dynamic = "force-dynamic";
@@ -17,11 +21,16 @@ export async function GET(req) {
   }
 
   try {
+    // First move anything past its auto-retention window into the Trash, then
+    // permanently free the bytes of Trash entries older than the undo window.
+    const trashed = await trashExpiredRecordings();
     const { purged } = await purgeExpiredRecordings();
     return NextResponse.json({
       ok: true,
+      trashed: trashed.trashed,
+      autoRetentionDays: trashed.retentionDays,
       purged,
-      retentionDays: TRASH_RETENTION_DAYS,
+      trashRetentionDays: TRASH_RETENTION_DAYS,
     });
   } catch (error) {
     logError("recordings.purge.failed", { message: error?.message });

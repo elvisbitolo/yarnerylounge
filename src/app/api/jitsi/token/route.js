@@ -189,9 +189,11 @@ export async function POST(req) {
     // kid fails every join. JITSI_KEY_ID is preferred, JITSI_API_KEY_ID is the
     // fallback (see getJitsiApiKeyId).
     const started = Date.now();
-    // JaaS transcription is a billable add-on. Keep it disabled unless the
-    // operator explicitly opts in after confirming the account's pricing.
-    const transcription = process.env.JITSI_TRANSCRIPTION === "on";
+    // JaaS transcription powers live captions and is a billable add-on. It is
+    // on by default (set JITSI_TRANSCRIPTION=off to disable) and granted only
+    // to moderators so a regular member cannot start a metered session.
+    const transcriptionEnabled = process.env.JITSI_TRANSCRIPTION !== "off";
+    const transcription = Boolean(isModerator) && transcriptionEnabled;
     const token = jwt.sign(
       buildJitsiTokenPayload({
         appId: getJitsiAppId(),

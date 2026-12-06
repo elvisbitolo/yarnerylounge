@@ -222,6 +222,8 @@ export default function RoomClient({
   const recordNoticeTimerRef = useRef(null);
   const networkStatsTimerRef = useRef(null);
   const recordingRef = useRef(false);
+  const recordingPendingRef = useRef(false);
+  const recordingPendingActionRef = useRef(null);
   const networkSessionRef = useRef("");
 
   // Mirror refs so timers/event handlers always read fresh values.
@@ -823,7 +825,17 @@ export default function RoomClient({
         networkSessionRef.current = "";
       }
       setRecording(on);
-      clearRecordingPending();
+      // Ignore an off status while we are still waiting for a start to confirm
+      // (and vice versa) — a failed Jibri session reports "off" almost at once,
+      // which would otherwise swallow the pending state before the timeout can
+      // tell the host the recording never actually began.
+      const pendingAction = recordingPendingActionRef.current;
+      const awaitingStart = recordingPendingRef.current && pendingAction === "start" && !on;
+      const awaitingStop = recordingPendingRef.current && pendingAction === "stop" && on;
+      if (pendingAction && payload.error) {
+        flashRecordNotice(String(payload.error?.message || payload.error).slice(0, 300));
+      }
+      if (!awaitingStart && !awaitingStop) clearRecordingPending();
       // JaaS records the view of whoever starts the recording. If this client is
       // showing the blurred stage view, switch it to the gallery so the file
       // isn't a portrait speaker padded with blur.
@@ -916,6 +928,15 @@ export default function RoomClient({
     });
 
     api.addEventListener("errorOccurred", (error) => {
+      // If a recording was being started (or is live), JaaS reports the real
+      // reason here — usually the tenant lacking the recording add-on or a
+      // payment method. Surface it rather than leaving the host guessing.
+      const recordMessage =
+        error?.error?.message || error?.message || error?.error?.name || "";
+      if (recordMessage && (recordingPendingRef.current || recordingRef.current)) {
+        flashRecordNotice(String(recordMessage).slice(0, 300));
+        clearRecordingPending();
+      }
       const type = error?.error?.type || error?.type || "";
       const fatal = error?.isFatal === true || error?.error?.isFatal === true;
       if (fatal) {
@@ -979,6 +1000,8 @@ export default function RoomClient({
   // shows a pending state and only trusts the event — with a timeout so a
   // silent failure can't leave the control stuck.
   function clearRecordingPending() {
+    recordingPendingRef.current = false;
+    recordingPendingActionRef.current = null;
     if (recordingPendingTimerRef.current) {
       clearTimeout(recordingPendingTimerRef.current);
       recordingPendingTimerRef.current = null;
@@ -986,9 +1009,18 @@ export default function RoomClient({
     setRecordingPending(false);
   }
 
-  function armRecordingPendingTimeout(ms) {
+  // JaaS confirms asynchronously. If nothing arrives, surface the most likely
+  // cause (recording add-on / billing on the tenant) instead of silently
+  // returning the button to its idle state.
+  function armRecordingPendingTimeout(ms, timeoutNotice = "") {
     if (recordingPendingTimerRef.current) clearTimeout(recordingPendingTimerRef.current);
-    recordingPendingTimerRef.current = setTimeout(() => setRecordingPending(false), ms);
+    recordingPendingTimerRef.current = setTimeout(() => {
+      recordingPendingTimerRef.current = null;
+      recordingPendingRef.current = false;
+      recordingPendingActionRef.current = null;
+      setRecordingPending(false);
+      if (timeoutNotice) flashRecordNotice(t(timeoutNotice));
+    }, ms);
   }
 
   function flashRecordNotice(message) {
@@ -1002,6 +1034,8 @@ export default function RoomClient({
     if (!api) return;
     setRecordNotice("");
     setRecordingPending(true);
+    recordingPendingRef.current = true;
+    recordingPendingActionRef.current = "start";
     try {
       api.executeCommand("startRecording", { mode: "file", shouldShare: true });
     } catch {
@@ -1009,7 +1043,7 @@ export default function RoomClient({
       clearRecordingPending();
       return;
     }
-    armRecordingPendingTimeout(12000);
+    armRecordingPendingTimeout(12000, "recordTimeout");
   }
 
   function stopRecording() {
@@ -1017,6 +1051,8 @@ export default function RoomClient({
     if (!api) return;
     setRecordNotice("");
     setRecordingPending(true);
+    recordingPendingRef.current = true;
+    recordingPendingActionRef.current = "stop";
     try {
       api.executeCommand("stopRecording", "file");
     } catch {

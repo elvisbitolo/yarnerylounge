@@ -682,6 +682,7 @@
     "recordingStartHint": "Enregistrer ce salon",
     "recordingStopHint": "Arrêter l'enregistrement",
     "recordFail": "Impossible de modifier l'état de l'enregistrement. Veuillez réessayer.",
+    "recordTimeout": "L'enregistrement n'a pas démarré. L'enregistrement est une option payante — vérifiez qu'il est activé sur le compte et qu'un moyen de paiement est enregistré, puis réessayez.",
     "playMusic": "Lancer la musique",
     "stopMusic": "Arrêter la musique"
   },

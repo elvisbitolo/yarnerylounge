@@ -569,6 +569,31 @@ export const TRASH_RETENTION_DAYS = 30;
 const TRASH_RETENTION_MS = TRASH_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 
 /**
+ * Auto-retention for every recording, not just ones a host deleted. Anything
+ * older than this many days is moved to the Trash (where it stays recoverable
+ * for TRASH_RETENTION_DAYS before the bytes are purged). 0 disables it.
+ *
+ * Example: RECORDINGS_RETENTION_DAYS=90 keeps ~90 days live + 30 days in Trash.
+ */
+export function recordingRetentionDays(env = process.env) {
+  const raw = Number(env.RECORDINGS_RETENTION_DAYS);
+  return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+}
+
+export async function trashExpiredRecordings({
+  retentionDays = recordingRetentionDays(),
+  now = Date.now(),
+} = {}) {
+  if (!retentionDays) return { trashed: 0, retentionDays: 0 };
+  const cutoff = new Date(now - retentionDays * 24 * 60 * 60 * 1000);
+  const { count } = await getPrisma().recording.updateMany({
+    where: { deletedAt: null, createdAt: { lt: cutoff } },
+    data: { deletedAt: new Date(now), deletedBy: "retention" },
+  });
+  return { trashed: count, retentionDays };
+}
+
+/**
  * Move a recording to the Trash. The bytes stay in Storage and the row stays
  * joinable, so Undo is a single field clear; the purge sweep removes storage
  * after the retention window.

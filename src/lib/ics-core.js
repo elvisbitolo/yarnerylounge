@@ -78,6 +78,38 @@ export function buildEventIcs({
   return lines.map(foldLine).join("\r\n") + "\r\n";
 }
 
+// Google Calendar accepts the same UTC basic-format stamps as .ics, but without
+// the "Z" suffix on the date pair it expects `dates=START/END`.
+export function toGoogleStamp(instant) {
+  const d = new Date(instant);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+// "Add to Google Calendar" template link. Opens the user's own calendar with
+// the event pre-filled; they still press Save in Google.
+export function googleCalendarUrl({
+  title,
+  description,
+  startTime,
+  endTime,
+  location,
+  url,
+} = {}) {
+  const start = toGoogleStamp(startTime);
+  if (!start) return "";
+  const end = toGoogleStamp(endTime) || start;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: String(title || "Event").slice(0, 200),
+    dates: `${start}/${end}`,
+  });
+  const details = [description, url].filter(Boolean).join("\n\n");
+  if (details) params.set("details", details);
+  if (location) params.set("location", location);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
 export function icsFilename(title) {
   const base = String(title || "event")
     .toLowerCase()
