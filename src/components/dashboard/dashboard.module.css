@@ -3222,3 +3222,28 @@
     flex: 1;
   }
 }
+
+
+/* Profile completion card: enforce readable contrast on its light surface,
+   independent of the dashboard's selected card/theme text tokens. */
+.pageWrap .profileCompletionCard {
+  color: #17212b;
+}
+
+.pageWrap .profileCompletionHeader h2 {
+  color: #17212b;
+}
+
+.pageWrap .profileCompletionDescription {
+  color: #46515d;
+}
+
+.pageWrap .profileCompletionEyebrow {
+  color: #075b5b;
+}
+
+.pageWrap .profileCompletionCount {
+  background: #f8dce9;
+  color: #86104f;
+}
+
