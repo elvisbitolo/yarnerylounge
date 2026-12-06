@@ -3613,3 +3613,50 @@
     min-height: 34px;
   }
 }
+
+
+/* Pre-join needs its own scroll container on short mobile viewports.
+   Keep the card top-aligned so the Join action is never trapped below the fold. */
+@media (max-width: 640px) {
+  .page {
+    height: calc(100dvh - 60px);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  .container {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 18px 14px 30px;
+  }
+
+  .prejoinWrap {
+    gap: 14px;
+    padding-bottom: 4px;
+  }
+
+  .prejoin {
+    max-width: 440px;
+    padding: 15px 14px 14px;
+  }
+
+  .preview {
+    max-height: 132px;
+  }
+
+  .prejoinToggles {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .prejoinToggles > button {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+}
