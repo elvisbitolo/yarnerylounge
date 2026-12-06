@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Music4, Upload, Check } from "lucide-react";
+import { Music4, Upload, Check, X } from "lucide-react";
 
 export default function RoomMusicPicker({ isStaff, roomSlug }) {
   const [open, setOpen] = useState(false);
@@ -133,8 +133,8 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
         title="Manage lounge music"
         style={{
           position: "fixed",
-          bottom: 24,
-          left: 82,
+          bottom: 88,
+          right: 16,
           zIndex: 999,
           width: 48,
           height: 48,
@@ -163,12 +163,12 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
           ref={panelRef}
           style={{
             position: "fixed",
-            bottom: 82,
-            left: 24,
+            bottom: 148,
+            right: 16,
             zIndex: 1000,
             width: 340,
-            maxWidth: "calc(100vw - 32px)",
-            maxHeight: "calc(100vh - 120px)",
+            maxWidth: "min(340px, calc(100vw - 24px))",
+            maxHeight: "min(560px, calc(100dvh - 180px))",
             overflowY: "auto",
             background: "#1a1a1f",
             border: "1px solid #2e2e38",
@@ -177,8 +177,31 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
             boxShadow: "0 12px 40px rgba(0,0,0,0.6)",
           }}
         >
-          <div style={{ fontSize: 14, fontWeight: 700, color: "#f5f5f5", marginBottom: 4 }}>
-            Room Music
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: "#f5f5f5" }}>
+              Room Music
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close room music"
+              title="Close"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 32,
+                height: 32,
+                flex: "0 0 32px",
+                border: "1px solid #3a3a45",
+                borderRadius: 9,
+                background: "#24242a",
+                color: "#f5f5f5",
+                cursor: "pointer",
+              }}
+            >
+              <X size={17} />
+            </button>
           </div>
           <p style={{ fontSize: 12, color: "#8b8b9b", margin: "0 0 14px" }}>
             Set the background music. Plays for everyone in this lounge only.
