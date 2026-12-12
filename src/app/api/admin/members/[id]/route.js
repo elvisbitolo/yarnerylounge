@@ -72,6 +72,10 @@ export async function PATCH(req, { params }) {
     ? isActiveSub(existingSub) ? existingSub.tier || "flirting" : "flirting"
     : String(existing.role || "").toLowerCase() === "host" ? "moving-in" : existing.plan || "flirting";
 
+  // Resolve the target tier before building the user update. The cancellation
+  // flag must be cleared consistently with the subscription row below.
+  const subscriptionPlan = plan || existingSub?.tier || existing.plan || "flirting";
+
   if (role !== undefined) {
     if (auth.userDoc.role !== "owner") {
       return NextResponse.json({ error: "Only the owner can change roles" }, { status: 403 });
