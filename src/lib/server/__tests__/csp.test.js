@@ -79,6 +79,14 @@ test("csp: realtime websocket still allowed", () => {
   assert.ok(connect.includes("https://api.bigdatacloud.net"));
 });
 
+test("csp: Google Analytics tag and collection hosts remain allowed", () => {
+  const script = directive(prod, "script-src");
+  const connect = directive(prod, "connect-src");
+  assert.ok(script.includes("https://www.googletagmanager.com"));
+  assert.ok(connect.includes("https://www.google-analytics.com"));
+  assert.ok(connect.includes("https://analytics.google.com"));
+});
+
 test("csp: emits a single line with no stray whitespace", () => {
   assert.ok(!/\n|\s{2,}/.test(prod), "header must be a single normalised line");
 });
