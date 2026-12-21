@@ -1,4 +1,5 @@
 import { DM_Sans, Geist, Geist_Mono, Montserrat } from "next/font/google";
+import Script from "next/script";
 import { cookies } from "next/headers";
 import { CANONICAL_ORIGIN } from "@/lib/server/origin";
 import { getCurrentUser, getUserDoc } from "@/lib/server/auth";
@@ -97,6 +98,20 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${montserrat.variable}`}>
+      <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-LMW8FM5QEE"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-LMW8FM5QEE');
+          `}
+        </Script>
+      </head>
       <body>
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <Providers messages={messages} locale={locale}>
