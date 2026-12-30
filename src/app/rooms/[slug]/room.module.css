@@ -3462,7 +3462,9 @@
   .roomHeaderMeta {
     display: grid;
     width: 100%;
-    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    /* LIVE, Leave, Effects, Record and the staff music control each get
+       their own compact, predictable touch target on narrow screens. */
+    grid-template-columns: auto repeat(4, minmax(0, 1fr));
     align-items: center;
     gap: 6px;
     flex-wrap: nowrap;
