@@ -368,6 +368,12 @@ export default function Nav({ role, children }) {
   // the admin console and the community (React "Rendered more/fewer hooks").
   if (pathname?.startsWith("/admin")) return children;
 
+  // Live lounge routes are an immersive meeting surface. Keep the global
+  // community chrome (logo, hamburger, search, inbox, profile/sign-out,
+  // sidebar and bottom navigation) off every /rooms/[slug] screen. The
+  // /rooms directory itself retains normal navigation.
+  if (pathname?.startsWith("/rooms/")) return children;
+
   return (
     <>
       <header className={styles.topbar}>
