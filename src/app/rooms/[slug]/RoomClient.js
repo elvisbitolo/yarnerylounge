@@ -1212,6 +1212,10 @@ export default function RoomClient({
     HIDE_INVITE_MORE_HEADER: true,
     MOBILE_APP_PROMO: false,
     GENERATE_ROOMNAMES_ON_WITHOUT_JOIN: false,
+    // Preserve the camera's full frame in the meeting stage. The default "both"
+    // fit can crop portrait feeds on narrow mobile screens; "nocrop" scales the
+    // video to the largest size that preserves its original aspect ratio.
+    VIDEO_LAYOUT_FIT: "nocrop",
     // Jitsi pads a mismatched video with an enlarged blurred copy. JaaS records
     // the recorder's view, so this blur ended up baked into recordings; show a
     // solid backdrop instead.
