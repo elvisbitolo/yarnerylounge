@@ -3408,10 +3408,18 @@
 
 @media (max-width: 900px) {
   .page {
-    height: calc(100dvh - 60px);
+    /* Legacy viewport fallback; dynamic viewport units below account for
+       mobile browser chrome expanding and collapsing while a call is active. */
+    height: calc(100vh - 60px);
     min-height: 0;
     width: 100%;
     overflow: hidden;
+  }
+
+  @supports (height: 100dvh) {
+    .page {
+      height: calc(100dvh - 60px);
+    }
   }
 
   .roomWrap {
