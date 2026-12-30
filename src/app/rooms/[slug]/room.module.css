@@ -3595,8 +3595,8 @@
 }
 
 
-/* Pre-join needs its own scroll container on short mobile viewports.
-   Keep the card top-aligned so the Join action is never trapped below the fold. */
+/* Pre-join keeps its own scroll container on short mobile viewports.
+   Center the composition when space allows without making tall cards inaccessible. */
 @media (max-width: 640px) {
   .page {
     height: calc(100dvh - 60px);
