@@ -1,5 +1,5 @@
 .page {
-  height: calc(100dvh - 60px);
+  height: 100dvh;
   min-height: 0;
   background: transparent;
   display: flex;
@@ -3410,7 +3410,7 @@
   .page {
     /* Legacy viewport fallback; dynamic viewport units below account for
        mobile browser chrome expanding and collapsing while a call is active. */
-    height: calc(100vh - 60px);
+    height: 100vh;
     min-height: 0;
     width: 100%;
     overflow: hidden;
@@ -3418,7 +3418,7 @@
 
   @supports (height: 100dvh) {
     .page {
-      height: calc(100dvh - 60px);
+      height: 100dvh;
     }
   }
 
@@ -3607,7 +3607,7 @@
    Center the composition when space allows without making tall cards inaccessible. */
 @media (max-width: 640px) {
   .page {
-    height: calc(100dvh - 60px);
+    height: 100dvh;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
