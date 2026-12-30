@@ -378,7 +378,7 @@
   background: radial-gradient(130% 130% at 50% 8%, #fff8f4 0%, #fbeaf0 48%, #f3dfea 100%);
 }
 
-.jitsiStage :global(div):not(.mediaToast):not(.stagePill) {
+.jitsiStage :global(div):not(.mediaToast):not(.stagePill):not(.stageJoin):not(.stageJoinCard) {
   width: 100% !important;
   height: 100% !important;
 }
@@ -2970,9 +2970,11 @@
   position: absolute;
   inset: 0;
   z-index: 12;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  box-sizing: border-box;
+  display: grid !important;
+  place-items: center !important;
+  align-content: center;
+  justify-items: center;
   pointer-events: none;
   /* Opaque enough to hide the JaaS boot splash without unmounting/hiding the iframe. */
   background: radial-gradient(
