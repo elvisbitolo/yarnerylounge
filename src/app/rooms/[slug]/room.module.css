@@ -3611,13 +3611,17 @@
     flex: 0 0 auto;
     width: 100%;
     min-height: 100%;
-    align-items: flex-start;
-    justify-content: flex-start;
+    align-items: stretch;
+    justify-content: center;
     padding: 18px 14px 30px;
   }
 
+  /* Center the back link and pre-join card as one composition whenever the
+     viewport has room. Auto block margins collapse to zero when it is taller
+     than the available space, preserving top access and vertical scrolling. */
   .prejoinWrap {
     gap: 14px;
+    margin-block: auto;
     padding-bottom: 4px;
   }
 
