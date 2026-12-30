@@ -1332,8 +1332,6 @@ export default function RoomClient({
           hasVideoBackdrop={true}
           pauseWhenBusy={false}
         />
-        {musicAvailable && <RoomMusicPicker isStaff={isMusicManager} roomSlug={slug} />}
-
         <div className={styles.liveRoom}>
           <header className={styles.roomHeader}>
             <div className={styles.roomHeaderCopy}>
@@ -1431,6 +1429,9 @@ export default function RoomClient({
                     <span className={styles.recordDot} aria-hidden="true" /> {t("recordingNow")}
                   </span>
                 )
+              )}
+              {musicAvailable && (
+                <RoomMusicPicker isStaff={isMusicManager} roomSlug={slug} inline />
               )}
             </div>
           </header>
