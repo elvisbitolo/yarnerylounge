@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Music4, Upload, Check, X } from "lucide-react";
 
-export default function RoomMusicPicker({ isStaff, roomSlug }) {
+export default function RoomMusicPicker({ isStaff, roomSlug, inline = false }) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [fileId, setFileId] = useState("");
@@ -127,18 +127,23 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
   const hasMusic = !!(fileId || url);
 
   return (
-    <>
+    <div style={inline ? { position: "relative", display: "inline-flex", flex: "0 0 auto" } : undefined}>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
         title="Manage lounge music"
+        aria-label="Manage lounge music"
+        aria-expanded={open}
         style={{
-          position: "fixed",
-          bottom: 88,
-          right: 16,
-          zIndex: 999,
-          width: 48,
-          height: 48,
-          borderRadius: 14,
+          position: inline ? "relative" : "fixed",
+          top: inline ? "auto" : undefined,
+          bottom: inline ? "auto" : 88,
+          right: inline ? "auto" : 16,
+          zIndex: inline ? 1001 : 999,
+          width: inline ? 38 : 48,
+          height: inline ? 38 : 48,
+          flex: "0 0 auto",
+          borderRadius: inline ? 12 : 14,
           border: "1px solid rgba(255,255,255,0.15)",
           background: playing
             ? "linear-gradient(135deg, rgba(109,93,246,0.85), rgba(167,139,250,0.75))"
@@ -155,20 +160,23 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
           backdropFilter: "blur(8px)",
         }}
       >
-        <Music4 size={20} />
+        <Music4 size={inline ? 18 : 20} />
       </button>
 
       {open && (
         <div
           ref={panelRef}
           style={{
-            position: "fixed",
-            bottom: 148,
-            right: 16,
+            position: inline ? "absolute" : "fixed",
+            top: inline ? "calc(100% + 8px)" : "auto",
+            bottom: inline ? "auto" : 148,
+            right: 0,
             zIndex: 1000,
             width: 340,
             maxWidth: "min(340px, calc(100vw - 24px))",
-            maxHeight: "min(560px, calc(100dvh - 180px))",
+            maxHeight: inline
+              ? "min(560px, calc(100dvh - 220px))"
+              : "min(560px, calc(100dvh - 180px))",
             overflowY: "auto",
             background: "#1a1a1f",
             border: "1px solid #2e2e38",
@@ -350,6 +358,6 @@ export default function RoomMusicPicker({ isStaff, roomSlug }) {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
